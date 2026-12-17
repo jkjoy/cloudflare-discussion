@@ -28,6 +28,7 @@ const route = useRoute()
 const toolbars: ToolbarNames[] = [
   0,
   1,
+  2,
   'bold',
   'underline',
   'strikeThrough',
@@ -222,6 +223,7 @@ onUnmounted(() => {
               <template #defToolbars>
                 <XEmoji />
                 <XYoutubeDialog />
+                <XBilibiliDialog />
               </template>
             </MdEditor>
           </ClientOnly>
@@ -242,6 +244,7 @@ onUnmounted(() => {
                 <template #defToolbars>
                   <XEmoji />
                   <XYoutubeDialog />
+                <XBilibiliDialog />
                 </template>
               </MdEditor>
             </ClientOnly>

@@ -127,9 +127,12 @@ export async function handleImageUpload(request: Request, env: Env, currentUser:
     },
   })
 
+  const relativeUrl = `/imgs/${key}`
+
   return json({
     success: true,
-    filename: new URL(`/imgs/${key}`, request.url).toString(),
+    filename: relativeUrl,
+    url: relativeUrl,
     message: '上传成功',
   })
 }

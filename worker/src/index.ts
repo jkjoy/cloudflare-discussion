@@ -19,6 +19,7 @@ import { verifyTurnstile } from './turnstile'
 import { isEmailSendRateLimited, saveEmailCodeRecord, sendResendEmail, buildRegisterEmailHtml, buildResetPasswordEmailHtml } from './email'
 import { buildManageComment } from './manage'
 import { handleLotteryDraw, handleLotteryList, handleLotteryPreview, handleManageLotteryDelete } from './lottery'
+import { handleBilibiliResolve } from './bilibili'
 import { APP_VERSION } from '../../version'
 
 const PUBLIC_API_PATHS = new Set([
@@ -363,6 +364,10 @@ async function handleApi(request: Request, env: Env, url: URL, ctx: ExecutionCon
 
   if (pathname === '/api/manage/lottery/delete' && method === 'POST') {
     return handleManageLotteryDelete(request, env, currentUser, url)
+  }
+
+  if (pathname === '/api/bilibili/resolve' && method === 'POST') {
+    return handleBilibiliResolve(request, currentUser)
   }
 
   if (pathname === '/api/tg' && method === 'POST') {

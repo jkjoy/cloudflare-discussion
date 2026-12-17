@@ -67,6 +67,7 @@ commentQuoted.on((param: CommentQuotedPayload) => {
 const toolbars: ToolbarNames[] = [
   0,
   1,
+  2,
   'bold',
   'underline',
   'strikeThrough',
@@ -143,6 +144,7 @@ onUnmounted(() => {
         <template #defToolbars>
           <XEmoji />
           <XYoutubeDialog />
+          <XBilibiliDialog />
         </template>
       </MdEditor>
     </ClientOnly>
