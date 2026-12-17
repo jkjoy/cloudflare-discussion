@@ -74,6 +74,12 @@ function showSlider() {
           <span class="hidden md:block">首页</span>
         </div>
         <NuxtLink
+          class="flex gap-1 items-center p-2 hover:text-primary/80" to="/lottery"
+        >
+          <UIcon name="i-carbon-gift" class="size-6 md:size-4" />
+          <span class="hidden md:block">抽奖</span>
+        </NuxtLink>
+        <NuxtLink
           v-if="token && userinfo?.role === 'ADMIN'"
           class="hidden md:flex gap-1 items-center p-2 hover:text-primary/80" to="/manage"
         >

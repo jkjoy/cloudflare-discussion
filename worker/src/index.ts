@@ -18,6 +18,7 @@ import { handleTelegramWebhook } from './telegram'
 import { verifyTurnstile } from './turnstile'
 import { isEmailSendRateLimited, saveEmailCodeRecord, sendResendEmail, buildRegisterEmailHtml, buildResetPasswordEmailHtml } from './email'
 import { buildManageComment } from './manage'
+import { handleLotteryDraw, handleLotteryList, handleLotteryPreview, handleManageLotteryDelete } from './lottery'
 import { APP_VERSION } from '../../version'
 
 const PUBLIC_API_PATHS = new Set([
@@ -346,6 +347,22 @@ async function handleApi(request: Request, env: Env, url: URL, ctx: ExecutionCon
 
   if (pathname === '/api/member/readMessage' && method === 'POST') {
     return handleReadMessages(url, env, currentUser)
+  }
+
+  if (pathname === '/api/lottery/list' && (method === 'GET' || method === 'POST')) {
+    return handleLotteryList(request, env, currentUser, url)
+  }
+
+  if (pathname === '/api/lottery/preview' && method === 'POST') {
+    return handleLotteryPreview(request, env, currentUser)
+  }
+
+  if (pathname === '/api/lottery/draw' && method === 'POST') {
+    return handleLotteryDraw(request, env, currentUser)
+  }
+
+  if (pathname === '/api/manage/lottery/delete' && method === 'POST') {
+    return handleManageLotteryDelete(request, env, currentUser, url)
   }
 
   if (pathname === '/api/tg' && method === 'POST') {
@@ -1305,6 +1322,8 @@ async function handleManageDeletePost(env: Env, currentUser: CurrentUser | null,
   if (!post) {
     return json({ success: false, message: '帖子不存在' })
   }
+  await run(env, 'DELETE FROM lottery_winners WHERE pid = ?', [pid])
+  await run(env, 'DELETE FROM lotteries WHERE pid = ?', [pid])
   await run(env, 'DELETE FROM comment_likes WHERE pid = ?', [pid])
   await run(env, 'DELETE FROM comment_dislikes WHERE pid = ?', [pid])
   await run(env, 'DELETE FROM comments WHERE pid = ?', [pid])

@@ -139,6 +139,61 @@ export interface PointHistoryDTO {
   reason: PointReason
 }
 
+export interface LotteryWinnerDTO {
+  cid: string
+  floor: number
+  page: number
+  rank: number
+  uid: string
+  username: string
+  avatarUrl: string | null
+  headImg?: string | null
+  commentPreview?: string
+}
+
+export interface LotteryDTO {
+  lid: string
+  createdAt: string
+  pid: string
+  postTitle: string
+  title: string
+  winnerCount: number
+  actualWinnerCount: number
+  excludeAuthor: boolean
+  dedupeByUser: boolean
+  excludePreviousWinners: boolean
+  totalCommentCount: number
+  participantCount: number
+  announcementCid: string | null
+  note: string | null
+  operator: {
+    uid: string
+    username: string
+    avatarUrl: string | null
+    headImg?: string | null
+    role: UserRole
+  } | null
+  winners: LotteryWinnerDTO[]
+}
+
+export interface LotteryPreviewDTO {
+  post: {
+    pid: string
+    title: string
+    authorUid: string
+    authorUsername: string
+    replyCount: number
+  }
+  totalComments: number
+  uniqueParticipants: number
+  duplicateCommentCount: number
+  excludedAuthorComments: number
+  excludedAnnouncementComments: number
+  excludedBannedComments: number
+  excludedPreviousWinnerCount: number
+  previousLotteryCount: number
+}
+
 export interface PostDTO {
   title: string
   content?: string
@@ -171,6 +226,7 @@ export interface PostDTO {
   hide: boolean
   payPoint?: number
   canViewHidden?: boolean
+  lotteries?: Array<LotteryDTO>
 }
 
 export interface SysConfigDTO {

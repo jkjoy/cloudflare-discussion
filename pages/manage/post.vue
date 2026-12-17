@@ -141,6 +141,9 @@ watch(() => route.query.page, () => {
       </template>
       <template #actions-data="{ row }">
         <div class="space-x-2">
+          <UButton color="amber" variant="soft" :to="`/manage/lottery?pid=${row.pid}`">
+            抽奖
+          </UButton>
           <UButton color="white" @click="doRemove(row)">
             删除
           </UButton>

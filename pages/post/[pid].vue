@@ -38,8 +38,21 @@ async function doSupport(pid: string) {
   await reload()
 }
 
+async function scrollToHashFloor() {
+  if (!process.client || !route.hash) {
+    return
+  }
+  await nextTick()
+  const target = document.getElementById(route.hash.slice(1))
+  target?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+
+onMounted(() => {
+  void scrollToHashFloor()
+})
+
 watch(() => route.fullPath, async () => {
-  const page = Number.parseInt(route.query.page as any as string)
+  const page = Number.parseInt(route.query.page as any as string) || 1
   const res = await $fetch(url, {
     method: 'POST',
     body: JSON.stringify({
@@ -48,6 +61,7 @@ watch(() => route.fullPath, async () => {
     }),
   })
   data.value = res
+  await scrollToHashFloor()
 })
 
 watch(() => state.page, async () => {
@@ -73,6 +87,34 @@ const post = computed(() => {
 const totalComments = computed(() => {
   return post.value._count.comments ?? 0
 })
+
+const lotteryModalOpen = ref(false)
+const canDrawLottery = computed(() => {
+  if (!token.value || !post.value || !userinfo.value?.uid) {
+    return false
+  }
+  if (userinfo.value.status === 'BANNED') {
+    return false
+  }
+  return userinfo.value.role === 'ADMIN' || post.value.uid === userinfo.value.uid
+})
+
+const winningTitlesByCid = computed(() => {
+  const map = new Map<string, string[]>()
+  for (const lottery of post.value?.lotteries ?? []) {
+    for (const winner of lottery.winners ?? []) {
+      const titles = map.get(winner.cid) || []
+      titles.push(lottery.title)
+      map.set(winner.cid, titles)
+    }
+  }
+  return map
+})
+
+async function onLotteryDrawn() {
+  await reload()
+  userCardChanged.emit()
+}
 
 useSeoMeta({
   title: data.value.success ? post.value.title : data.value.message,
@@ -132,6 +174,17 @@ async function payHide() {
     </div>
 
     <div class="px-4 flex justify-end pb-2  items-center space-x-2 my-2">
+      <UBadge
+        v-if="canDrawLottery"
+        color="amber"
+        variant="soft"
+        size="xs"
+        class="flex gap-1 items-center cursor-pointer hover:opacity-80"
+        @click="lotteryModalOpen = true"
+      >
+        <UIcon name="i-carbon-gift" />
+        <div>抽奖</div>
+      </UBadge>
       <NuxtLink v-if="token && post.uid === userinfo.uid" :to="`/post/new?pid=${post.pid}`">
         <UBadge variant="soft" size="xs" class="flex gap-1 items-center cursor-pointer hover:text-primary/80">
           <UIcon name="i-carbon-edit" />
@@ -146,9 +199,17 @@ async function payHide() {
       </UBadge>
     </div>
 
+    <div v-if="post.lotteries && post.lotteries.length > 0" class="px-4 py-3 border-t dark:border-slate-700">
+      <XLotteryResult :lotteries="post.lotteries" />
+    </div>
+
     <div class=" gap-2 divide-y divide-gray-300 dark:divide-gray-700 border-t dark:border-gray-700">
       <XComment
-        v-for="(comment, index) in post.comments" :id="comment.floor" :key="comment.cid" v-bind="comment"
+        v-for="(comment, index) in post.comments"
+        :id="comment.floor"
+        :key="comment.cid"
+        v-bind="comment"
+        :winning-titles="winningTitlesByCid.get(comment.cid) || []"
         :index="index"
       />
       <UPagination
@@ -160,6 +221,14 @@ async function payHide() {
     <div v-if="userinfo.status === 'NORMAL' && userinfo.point > 0" class="px-0 md:px-4 border-t dark:border-slate-700">
       <XReply :pid="post.pid" @commented="reload" />
     </div>
+
+    <XLotteryModal
+      v-model="lotteryModalOpen"
+      :pid="post.pid"
+      :post-title="post.title"
+      lock-pid
+      @drawn="onLotteryDrawn"
+    />
 
     <XScrollToolbar />
   </div>

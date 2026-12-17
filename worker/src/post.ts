@@ -5,6 +5,7 @@ import { getUserTitlesMap, getUserTitles, getUsernameByUid } from './member'
 import { buildSiteLink } from './utils'
 import { sendTgMessage } from './telegram'
 import { getSysConfig } from './config'
+import { getPostLotteries } from './lottery'
 
 const ALLOWED_ORDER_BY = new Set([
   'p.created_at DESC',
@@ -323,6 +324,7 @@ export async function handlePostDetail(env: Env, currentUser: CurrentUser | null
   post.canViewHidden = currentUser?.uid === row.uid || alreadyPaid
   post.comments = await Promise.all(commentRows.map(comment => buildCommentForPostDetail(env, comment, currentUser?.uid ?? '', row.uid, titlesByUserId)))
   post.support = support
+  post.lotteries = await getPostLotteries(env, pid)
 
   return json({ success: true, post })
 }

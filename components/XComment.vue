@@ -4,7 +4,9 @@ import { toast } from 'vue-sonner'
 import XTipModal from './XTipModal.vue'
 import type { CommentDTO, UserDTO } from '~/types'
 
-const props = defineProps<CommentDTO>()
+const props = defineProps<CommentDTO & {
+  winningTitles?: string[]
+}>()
 const userinfo = useState<UserDTO | undefined>('userinfo', () => ({} as UserDTO))
 const config = useRuntimeConfig()
 const token = useCookie(config.public.tokenKey)
@@ -90,7 +92,7 @@ themeChanged.on((val) => {
 </script>
 
 <template>
-  <div :id="`${props.floor}`" class="relative px-4 flex space-x-2  items-start py-2 comment">
+  <div :id="`${props.floor}`" class="relative px-4 flex space-x-2  items-start py-2 comment" :class="{ 'bg-amber-50/60 dark:bg-amber-950/20': props.winningTitles && props.winningTitles.length > 0 }">
     <NuxtLink :to="`/member/${author.username}`">
       <UAvatar v-if="author && author.avatarUrl" :src="getAvatarUrl(author.avatarUrl, author.headImg)" size="lg" alt="Avatar" />
     </NuxtLink>
@@ -112,6 +114,17 @@ themeChanged.on((val) => {
             v-if="author.role === 'ADMIN'"
             class="text-[11px] ml-1 bg-green-500 text-white rounded px-1"
           >mod</span>
+          <UBadge
+            v-for="(winTitle, winIdx) in props.winningTitles"
+            :key="`win-${winIdx}`"
+            color="amber"
+            variant="solid"
+            size="xs"
+            class="ml-1 inline-flex items-center gap-0.5"
+          >
+            <UIcon name="i-carbon-trophy-filled" class="size-3" />
+            <span>中奖 · {{ winTitle }}</span>
+          </UBadge>
         </div>
 
         <div class="flex items-center space-x-1 text-primary/40">

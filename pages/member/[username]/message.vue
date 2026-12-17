@@ -65,7 +65,12 @@ watch(() => route.fullPath, reload)
         {{ dateFormat(row.createdAt) }}
       </template>
       <template #content-data="{ row }">
-        <div class="text-wrap" v-html="row.content" />
+        <div class="text-wrap flex items-start gap-1.5">
+          <UBadge v-if="row.type === 'LOTTERY_WIN'" color="amber" variant="soft" size="xs" class="shrink-0 mt-0.5">
+            中奖通知
+          </UBadge>
+          <div v-html="row.content" />
+        </div>
       </template>
       <template #from.username-data="{ row }">
         <ULink v-if="row.from" class="text-blue-500" :to="`/member/${row.from.username}`">
