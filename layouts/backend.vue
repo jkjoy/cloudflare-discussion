@@ -21,6 +21,9 @@ watch(() => route.path, () => {
   else if (path.startsWith('/manage/lottery')) {
     selectedMenu.value = 'lottery'
   }
+  else if (path.startsWith('/manage/ads')) {
+    selectedMenu.value = 'ads'
+  }
   else if (path.startsWith('/manage/settings')) {
     selectedMenu.value = 'settings'
   }
@@ -65,6 +68,11 @@ watch(() => route.path, () => {
         <NuxtLink to="/manage/lottery" :class="{ active: selectedMenu === 'lottery' }" class="flex items-center space-x-1 p-2 cursor-pointer hover:text-primary/80">
           <UIcon name="i-carbon-gift" class="text-primary/80" />
           <span class="hidden xl:block">抽奖管理</span>
+        </NuxtLink>
+
+        <NuxtLink to="/manage/ads" :class="{ active: selectedMenu === 'ads' }" class="flex items-center space-x-1 p-2 cursor-pointer hover:text-primary/80">
+          <UIcon name="i-carbon-bullhorn" class="text-primary/80" />
+          <span class="hidden xl:block">广告管理</span>
         </NuxtLink>
 
         <NuxtLink to="/manage/settings" :class="{ active: selectedMenu === 'settings' }" class="flex items-center space-x-1 p-2 cursor-pointer hover:text-primary/80">

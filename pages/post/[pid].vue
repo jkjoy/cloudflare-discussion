@@ -203,6 +203,8 @@ async function payHide() {
       <XLotteryResult :lotteries="post.lotteries" />
     </div>
 
+    <XAdSlot position="postBottom" variant="banner" class="px-4 py-3 border-t dark:border-slate-700" />
+
     <div class=" gap-2 divide-y divide-gray-300 dark:divide-gray-700 border-t dark:border-gray-700">
       <XComment
         v-for="(comment, index) in post.comments"

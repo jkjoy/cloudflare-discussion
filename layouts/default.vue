@@ -72,6 +72,16 @@ if (process.client) {
   void loadProfile()
 }
 
+watch(
+  () => sysconfig.value?.ads,
+  (ads) => {
+    if (process.client) {
+      syncClientHeadAds(ads)
+    }
+  },
+  { immediate: true, deep: true },
+)
+
 // sysconfig 变为响应式后，useHead 统一用 computed 形式，config 后加载时自动生效
 useHead(computed(() => {
   const cfg = sysconfig.value
@@ -182,6 +192,7 @@ function GoogleSearch() {
           />
         </UCard>
         <XUserCard v-if="userinfo && userinfo.username" />
+        <XAdSlot position="sidebarTop" variant="sidebar" />
 
         <UCard
           v-if="sysconfig && sysconfig.websiteAnnouncement" class="w-full mt-2"
@@ -210,6 +221,7 @@ function GoogleSearch() {
           </div>
         </UCard>
         <LazyXHotUser />
+        <XAdSlot position="sidebarBottom" variant="sidebar" />
       </div>
     </USlideover>
 
@@ -218,6 +230,7 @@ function GoogleSearch() {
       v-if="sysconfig.webBgimage" :style="{ backgroundImage: `url(${sysconfig.webBgimage})` }"
       class="hidden md:block fixed w-screen h-screen bg-cover bg-no-repeat bg-[100%] z-0"
     />
+    <XAdSlot position="header" variant="banner" class="max-w-[1080px] mx-auto px-2 md:px-0 pt-2 relative z-[1]" />
     <div class="main flex max-w-[1080px] mx-auto h-full gap-4 relative">
       <div class="flex-1 w-full">
         <slot />
@@ -244,6 +257,7 @@ function GoogleSearch() {
           </UPopover>
         </UCard>
         <XUserCard v-if="userinfo && userinfo.username" />
+        <XAdSlot position="sidebarTop" variant="sidebar" />
         <UCard
           v-if="route.fullPath.startsWith('/go/') && tag" class="profile w-full mt-2"
           :ui="{ header: { padding: 'px-0 py-0 sm:px-0' } }"
@@ -271,8 +285,10 @@ function GoogleSearch() {
           </div>
         </UCard>
         <LazyXHotUser />
+        <XAdSlot position="sidebarBottom" variant="sidebar" />
       </div>
     </div>
+    <XAdSlot position="footer" variant="banner" class="max-w-[1080px] mx-auto px-2 md:px-0 mt-4 relative z-[1]" />
     <XFooter :version="version" />
   </div>
   <Toaster position="top-center" rich-colors :duration="1000" />

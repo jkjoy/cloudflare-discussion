@@ -229,6 +229,31 @@ export interface PostDTO {
   lotteries?: Array<LotteryDTO>
 }
 
+export type AdPosition = 'header' | 'sidebarTop' | 'sidebarBottom' | 'footer' | 'postBottom'
+export type AdType = 'text' | 'image' | 'code'
+
+export interface AdItemDTO {
+  id: string
+  enabled: boolean
+  position: AdPosition
+  type: AdType
+  title: string
+  description?: string
+  imageUrl?: string
+  link?: string
+  badge?: string
+  html?: string
+  openInNewTab?: boolean
+}
+
+export interface AdsConfigDTO {
+  enabled: boolean
+  googleAdsClientId: string
+  headCode: string
+  adsTxt?: string
+  items: AdItemDTO[]
+}
+
 export interface SysConfigDTO {
   websiteName: string
   favicon: string
@@ -275,6 +300,7 @@ export interface SysConfigDTO {
     imgStrategy: 'r2'
     attachmentStrategy: 'r2'
   }
+  ads?: AdsConfigDTO
 }
 
 export interface MessageDTO {

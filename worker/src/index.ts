@@ -7,7 +7,7 @@ import { hashPassword } from './auth'
 import { queryPointSum } from './post'
 import { all, first, run, queryCount } from './db'
 import { getCurrentUser, isAdmin, buildCookie, expireCookie, getTokenKey, mapCurrentUser, sanitizeUser, ensureUserSecretKey } from './auth'
-import { defaultSysConfig, getSysConfig, getPublicSysConfig, saveSysConfig } from './config'
+import { buildHeadAdsHtml, defaultSysConfig, getSysConfig, getPublicSysConfig, normalizeAdsConfig, saveSysConfig } from './config'
 import { buildTagListResponse, buildMemberHotResponse, mapTag } from './tag'
 import { buildPostListResponse, handlePostDetail, buildPostSummaries, syncPostPoint, getPostListInputFromUrl } from './post'
 import { handleCommentReaction, handleCommentDetail, buildCommentWithPost, buildCommentsWithPosts } from './comment'
@@ -58,10 +58,52 @@ export default {
       }
     }
 
+    if (url.pathname === '/ads.txt' && (request.method === 'GET' || request.method === 'HEAD')) {
+      try {
+        const config = await getSysConfig(env)
+        const adsTxt = String(config.ads?.adsTxt ?? '').trim()
+        if (adsTxt) {
+          return new Response(request.method === 'HEAD' ? null : `${adsTxt}\n`, {
+            status: 200,
+            headers: {
+              'content-type': 'text/plain; charset=utf-8',
+              'cache-control': 'public, max-age=300',
+            },
+          })
+        }
+      }
+      catch (error) {
+        console.error('Failed to serve /ads.txt', error)
+      }
+    }
+
     const response = await nuxtHandler.fetch(request, env, ctx)
     if (response.headers.get('content-type')?.includes('text/html')) {
       const headers = new Headers(response.headers)
       headers.set('Cache-Control', 'no-cache, no-store, must-revalidate')
+
+      if (!url.pathname.startsWith('/manage')) {
+        try {
+          const config = await getSysConfig(env)
+          const headAdsHtml = buildHeadAdsHtml(config.ads)
+          if (headAdsHtml) {
+            const html = await response.text()
+            const injectedHtml = /<\/head>/i.test(html)
+              ? html.replace(/<\/head>/i, `${headAdsHtml}\n</head>`)
+              : `${headAdsHtml}\n${html}`
+            headers.delete('content-length')
+            return new Response(injectedHtml, {
+              status: response.status,
+              statusText: response.statusText,
+              headers,
+            })
+          }
+        }
+        catch (error) {
+          console.error('Failed to inject head ads into HTML', error)
+        }
+      }
+
       return new Response(response.body, {
         status: response.status,
         statusText: response.statusText,
@@ -256,6 +298,10 @@ async function handleApi(request: Request, env: Env, url: URL, ctx: ExecutionCon
 
   if (pathname === '/api/manage/config/save' && method === 'POST') {
     return handleManageConfigSave(request, env, currentUser)
+  }
+
+  if (pathname === '/api/manage/ads/save' && method === 'POST') {
+    return handleManageAdsSave(request, env, currentUser)
   }
 
   if (pathname === '/api/manage/tagList' && method === 'POST') {
@@ -1091,8 +1137,24 @@ async function handleManageConfigSave(request: Request, env: Env, currentUser: C
     return json({ success: false, message: '只有管理员才能访问' })
   }
   const body = await readBody(request)
+  if (body && typeof body === 'object' && body.ads === undefined) {
+    const existing = await getSysConfig(env)
+    body.ads = existing.ads
+  }
   await saveSysConfig(env, body)
   return json({ success: true })
+}
+
+async function handleManageAdsSave(request: Request, env: Env, currentUser: CurrentUser | null) {
+  if (!isAdmin(currentUser)) {
+    return json({ success: false, message: '只有管理员才能访问' })
+  }
+  const body = await readBody(request)
+  const existing = await getSysConfig(env)
+  const ads = normalizeAdsConfig(body)
+  existing.ads = ads
+  await saveSysConfig(env, existing)
+  return json({ success: true, ads })
 }
 
 async function handleManageTagList(request: Request, env: Env, currentUser: CurrentUser | null) {

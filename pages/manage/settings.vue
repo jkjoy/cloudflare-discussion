@@ -55,6 +55,7 @@ function createDefaultState() {
       imgStrategy: 'r2',
       attachmentStrategy: 'r2',
     },
+    ads: createDefaultAdsConfig(),
   }
 }
 
@@ -83,6 +84,7 @@ function applyConfig(config: Record<string, any> | null | undefined) {
     ...defaults.upload,
     ...(config?.upload ?? {}),
   }
+  state.ads = normalizeClientAdsConfig(config?.ads)
 }
 
 type ConfigStatus = 'idle' | 'pending' | 'success' | 'error'
@@ -461,6 +463,12 @@ async function copyWebhook() {
               <UFormGroup label="自定义JS" name="css" class="w-[500px]">
                 <UTextarea v-model="state.js" :rows="10" />
               </UFormGroup>
+            </div>
+
+            <div class="pt-1">
+              <UButton to="/manage/ads" color="white" icon="i-carbon-bullhorn" size="sm">
+                前往广告管理（页头 / 侧边栏 / 页脚 / Google Ads）
+              </UButton>
             </div>
           </div>
         </template>
